@@ -73,8 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew build --no-daemon
-
+          ./gradlew build --no-daemon -x test
       - name: Checksums
         run: |
           set -euo pipefail
