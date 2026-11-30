@@ -95,7 +95,7 @@ public final class ClientVolcanoBombs {
             landY = p.landY();
             expected = p.ticks();
             scale = 0.8f + Math.min(30, p.size()) / 40f;
-            cannon = p.style() == (byte) com.jeladastudios.ftsgeology.volcano.EruptionStyle.VULCANIAN.ordinal();
+            cannon = com.jeladastudios.ftsgeology.volcano.EruptionStyle.byId(p.style()).cannon;
             x = lastX = p.x();
             y = lastY = p.y();
             z = lastZ = p.z();

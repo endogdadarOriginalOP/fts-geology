@@ -16,16 +16,32 @@ import net.minecraft.util.RandomSource;
  *   a cannon. Fewer, far bigger blasts, half a minute and more apart, each a dark column of ash and a few bombs thrown
  *   hundreds of blocks; heavy ash, pyroclastic flows, little lava.</li>
  * </ul>
+ *   <li>{@link #PHREATIC}, hot water flashing to steam: no fresh magma, short steam blasts that throw rock and a
+ *   pale cloud.</li>
+ *   <li>{@link #PHREATOMAGMATIC}, magma meeting water (Surtsey, Krakatau): wet, dark, fine ash, a low base surge and
+ *   a tall cloud.</li>
+ *   <li>{@link #MERAPI}, a growing lava dome that sheds glowing avalanches down its flank, with now and then a
+ *   blast.</li>
+ *   <li>{@link #PELEAN}, a dome and spine that go off sideways: rare, big blasts and fast, hot pyroclastic flows
+ *   (Mont Pelee, 1902).</li>
+ * The new styles are appended, so the ordinals the network sends for the first three stay the same. A core takes one
+ * of them only when something sets it (VolcanoCoreBlockEntity.setStyleOverride); by type it still erupts as before.
  * The Plinian eruption of a large stratovolcano and Yellowstone's are scenes of their own and not among these.
  *
  * <p>Pure numbers: the core and the client read their eruption off the style.</p>
  */
 public enum EruptionStyle {
-    HAWAIIAN(2.0, 3.0, 0, 0, 0, 0, 0.25, false, 0.08, 0.25, 2.4, 0.4, 0.4),
-    STROMBOLIAN(1.5, 1.0, 160, 400, 5, 20, 0.35, false, 0.3, 0.4, 1.0, 0.7, 2.0),
+    HAWAIIAN(2.0, 3.0, 0, 0, 0, 0, 0.25, false, 0.08, 0.25, 2.4, 0.4, 0.4, false, false),
+    STROMBOLIAN(1.5, 1.0, 160, 400, 5, 20, 0.35, false, 0.3, 0.4, 1.0, 0.7, 2.0, false, false),
     // Round 258: a Vulcanian eruption of one configured length (a minute) with a shot every 25 to 45 seconds went off
     // twice and threw four to a dozen bombs: watched from a few hundred blocks it seemed not to erupt at all.
-    VULCANIAN(2.5, 0.5, 420, 700, 4, 10, 2.0, true, 1.0, 1.0, 0.6, 1.0, 1.0);
+    VULCANIAN(2.5, 0.5, 420, 700, 4, 10, 2.0, true, 1.0, 1.0, 0.6, 1.0, 1.0, true, true),
+    // Appended after VULCANIAN: the byte a packet carries is the ordinal. Last two numbers: whether it booms like a
+    // cannon (sound, shake, bombs drawn as a cannon's), and whether its column billows into cloud.
+    PHREATIC(0.6, 0.0, 100, 300, 3, 8, 0.35, false, 0.25, 0.8, 0.0, 0.4, 0.2, false, true),
+    PHREATOMAGMATIC(1.2, 0.3, 160, 360, 6, 14, 0.8, true, 1.2, 0.9, 0.3, 0.8, 0.8, false, true),
+    MERAPI(1.8, 1.2, 200, 500, 3, 8, 0.7, true, 0.6, 0.6, 0.2, 0.9, 0.4, false, true),
+    PELEAN(1.5, 0.8, 500, 900, 6, 14, 1.2, true, 1.4, 1.2, 0.2, 1.4, 0.8, true, true);
 
     /** A stratovolcano under this magnitude bursts as Stromboli does; from it up it goes off as Vulcano does. */
     public static final int VULCANIAN_FROM = 16;
@@ -50,9 +66,16 @@ public enum EruptionStyle {
     public final double ash, column, fountain, shake;
     /** The bombs of a whole eruption, as a multiple of the configured count: near bombs are many, far ones few. */
     public final double bombShare;
+    /** Whether it goes off like a cannon: a deep boom between blasts, a hard shake, bombs drawn as a cannon's. */
+    public final boolean cannon;
+    /** Whether its column billows into cloud (particles, and the shaded cloud where that is drawn). */
+    public final boolean billows;
 
     EruptionStyle(double duration, double lava, int burstLeast, int burstMost, int bombsLeast, int bombsMost, double reach,
-                  boolean flows, double ash, double column, double fountain, double shake, double bombShare) {
+                  boolean flows, double ash, double column, double fountain, double shake, double bombShare,
+                  boolean cannon, boolean billows) {
+        this.cannon = cannon;
+        this.billows = billows;
         this.bombShare = bombShare;
         this.duration = duration;
         this.lava = lava;

@@ -149,7 +149,7 @@ final class VolcanoSigns {
         double dist = Math.hypot(eye.x - sx, eye.z - sz);
         if (dist > 1100) return;
         RandomSource rng = level.random;
-        boolean cannon = p.eruptionStyle() == com.jeladastudios.ftsgeology.volcano.EruptionStyle.VULCANIAN;
+        boolean cannon = p.eruptionStyle().cannon;
         double size = Math.min(1.8, 0.5 + p.magnitude() / 24.0) * (cannon ? 1.4 : 0.8);
         level.playLocalSound(sx, sy, sz, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, net.minecraft.sounds.SoundSource.BLOCKS,
                 (float) ((cannon ? 36 : 14) * size), (cannon ? 0.45f : 0.8f) + rng.nextFloat() * 0.1f, true);

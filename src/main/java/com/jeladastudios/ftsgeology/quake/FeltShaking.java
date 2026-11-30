@@ -582,12 +582,12 @@ public final class FeltShaking {
         // Knocked about, and the ground and the ceiling shedding dust, where it is strong enough to.
         double falloff = Mth.clamp((intensity - 4.0) / 4.0, 0.0, 1.0);
         if (falloff > 0) {
-            double kick = 0.03 * falloff * (0.6 + q.magnitude / 12.0);
+            double kick = 0.0 * falloff * (0.6 + q.magnitude / 12.0);   // Volcano Seeds: was 0.03, a random shove each tick
             Vec3 v = p.getDeltaMovement();
             p.setDeltaMovement(v.x + (level.random.nextDouble() - 0.5) * kick,
                     v.y + (p.onGround() ? level.random.nextDouble() * kick * 0.6 : 0.0),
                     v.z + (level.random.nextDouble() - 0.5) * kick);
-            p.hurtMarked = true;
+            p.hurtMarked = false;   // Volcano Seeds: true made the server overwrite the player's own movement, every tick
             dust(level, p, falloff);
             ShakingDamage.ceilingDust(level, p, falloff);
         }

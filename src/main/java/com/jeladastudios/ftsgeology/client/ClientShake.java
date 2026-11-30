@@ -46,7 +46,7 @@ public final class ClientShake {
         long now = Minecraft.getInstance().level == null
                 ? 0L : Minecraft.getInstance().level.getGameTime();
 
-        float value = Math.min(newIntensity, 6.0f);      // a ceiling, so nothing can spin the view
+        float value = Math.min(newIntensity, 0.7f);      // a ceiling, so nothing can spin the view (Volcano Seeds: 6.0f lowered to 0.7f)
         if (now == lastAt) value = Math.max(value, intensity);
 
         lastAt = now;

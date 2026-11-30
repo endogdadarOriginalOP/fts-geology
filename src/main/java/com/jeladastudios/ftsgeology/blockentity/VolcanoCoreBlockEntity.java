@@ -231,8 +231,21 @@ public class VolcanoCoreBlockEntity extends BlockEntity {
     /** Bombs thrown so far this eruption, held to its style's budget; not saved. */
     private int thrown;
 
-    /** How this volcano erupts: by its type and size. */
+    /**
+     * The ordinal of an EruptionStyle this core was told to erupt in, or -1 to take it from its type and size. Set by
+     * whatever raised the volcano (a seed, a command); saved.
+     */
+    private int styleOverride = -1;
+
+    /** Makes this volcano erupt in the style with this ordinal (EruptionStyle); -1 gives it back its own. */
+    public void setStyleOverride(int ordinal) {
+        this.styleOverride = ordinal >= 0 && ordinal < com.jeladastudios.ftsgeology.volcano.EruptionStyle.values().length ? ordinal : -1;
+        setChanged();
+    }
+
+    /** How this volcano erupts: by its type and size, unless it was told how. */
     private com.jeladastudios.ftsgeology.volcano.EruptionStyle style(ServerLevel level, BlockPos summit) {
+        if (styleOverride >= 0) return com.jeladastudios.ftsgeology.volcano.EruptionStyle.byId(styleOverride);
         if (rift) return com.jeladastudios.ftsgeology.volcano.EruptionStyle.STROMBOLIAN;
         return com.jeladastudios.ftsgeology.volcano.EruptionStyle.of(kind != null ? kind : type, magnitude, explosive(level, summit));
     }
@@ -262,6 +275,9 @@ public class VolcanoCoreBlockEntity extends BlockEntity {
 
     /** Whether this volcano erupts explosively: a stratovolcano or a caldera, or for an older save, a steep cone. */
     private boolean explosive(ServerLevel level, BlockPos summit) {
+        // A volcano told how to erupt is explosive unless that is a fountain's way.
+        if (styleOverride >= 0) return com.jeladastudios.ftsgeology.volcano.EruptionStyle.byId(styleOverride)
+                != com.jeladastudios.ftsgeology.volcano.EruptionStyle.HAWAIIAN;
         com.jeladastudios.ftsgeology.volcano.VolcanoType k = kind != null ? kind : type;
         if (k != null) {
             return k == com.jeladastudios.ftsgeology.volcano.VolcanoType.STRATOVOLCANO
@@ -996,6 +1012,7 @@ public class VolcanoCoreBlockEntity extends BlockEntity {
         if (type != null) tag.putString("Type", type.name());
         if (kind != null) tag.putString("Kind", kind.name());
         if (rift) tag.putBoolean("Rift", true);
+        if (styleOverride >= 0) tag.putInt("StyleOverride", styleOverride);
         if (!Float.isNaN(breachBearing)) {
             tag.putFloat("BreachBearing", breachBearing);
             tag.putFloat("BreachHalf", breachHalf);
@@ -1032,6 +1049,7 @@ public class VolcanoCoreBlockEntity extends BlockEntity {
         flows = tag.getInt("Flows");
         kind = null;
         rift = tag.getBoolean("Rift");
+        styleOverride = tag.contains("StyleOverride") ? tag.getInt("StyleOverride") : -1;
         breachBearing = tag.contains("BreachBearing") ? tag.getFloat("BreachBearing") : Float.NaN;
         breachHalf = tag.getFloat("BreachHalf");
         breachFrom = tag.getFloat("BreachFrom");

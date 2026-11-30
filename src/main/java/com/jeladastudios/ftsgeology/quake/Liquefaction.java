@@ -428,7 +428,7 @@ public final class Liquefaction {
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::onGround)) {
             BlockPos under = e.blockPosition().below();
             if (!susceptible(level, chunk, m, under.getX(), under.getY(), under.getZ())) continue;
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3));
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 1, 0));   // Volcano Seeds: was (100, 3)
             e.setDeltaMovement(e.getDeltaMovement().add(0, -0.2, 0));
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(under)),
                     e.getX(), e.getY(), e.getZ(), 12, 0.3, 0.05, 0.3, 0.05);

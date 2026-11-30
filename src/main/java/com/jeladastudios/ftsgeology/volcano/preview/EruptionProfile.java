@@ -42,8 +42,10 @@ public record EruptionProfile(Kind kind, double space, double time, boolean ring
      * billows twice as fine in the shader's unit as the caldera's (seen from a few hundred blocks, not kilometres),
      * and the glow of its vent kept to its crater.
      */
-    public static final EruptionProfile PLINIAN = new EruptionProfile(Kind.PLINIAN, 0.35, 0.4, false, false, false,
-            false, true, 150, 150, 350, 0.2, 0.3f, 0.6, 0.10, 0.5, 2.0, 40.0 / 350);
+    // Volcano Seeds: a small Plinian scene (space 0.03 where it was 0.35, the shock and the veil scaled with it, a
+    // third of the time). Original: (Kind.PLINIAN, 0.35, 0.4, ..., 150, 150, 350, 0.2, 0.3f, 0.6, 0.10, 0.5, 2.0, 40.0 / 350).
+    public static final EruptionProfile PLINIAN = new EruptionProfile(Kind.PLINIAN, 0.03, 0.12, false, false, false,
+            false, true, 12.5, 12.5, 30, 0.025, 0.025f, 0.2, 0.10, 0.5, 2.0, 40.0 / 350);
 
     /**
      * Whether a scene the server stopped in the middle of is taken up again from the aftermath's record
