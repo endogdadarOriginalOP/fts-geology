@@ -29,29 +29,32 @@ class CalderaAftermathTest {
         int shock = CalderaAftermath.SHOCK, current = CalderaAftermath.CURRENT, ash = CalderaAftermath.ASH;
         // At the vent: the wave, the current and the ash, and never a collapse or a boiling ring.
         assertEquals(shock | current | ash, CalderaAftermath.parts(0, 0, 8, 8, 1, 0, true, p));
-        // The wave out to 350 blocks only.
-        assertTrue((CalderaAftermath.parts(21, 0, 8, 8, 1, 0, true, p) & shock) != 0, "330 blocks east");
-        assertEquals(0, CalderaAftermath.parts(25, 0, 8, 8, 1, 0, true, p) & shock, "390 blocks east");
-        // Its current 1925 blocks out along its long way, 1050 across: 1500 east is in it, 1200 north is not.
-        assertEquals(current | ash, CalderaAftermath.parts(93, 0, 8, 8, 1, 0, true, p));
-        assertEquals(ash, CalderaAftermath.parts(0, -75, 8, 8, 1, 0, true, p));
-        // Two kilometres east: past its current and its ash (1750); a caldera's still reaches there.
-        assertEquals(0, CalderaAftermath.parts(125, 0, 8, 8, 1, 0, true, p));
-        assertEquals(shock | current | ash, CalderaAftermath.parts(125, 0, 8, 8, 1, 0, true, EruptionProfile.CALDERA));
+        // Volcano Seeds shrinks the Plinian profile (space 0.03), so these distances are the old ones scaled to it.
+        // The wave out to 30 blocks only.
+        assertTrue((CalderaAftermath.parts(2, 0, 8, 8, 1, 0, true, p) & shock) != 0, "24 blocks east");
+        assertEquals(0, CalderaAftermath.parts(3, 0, 8, 8, 1, 0, true, p) & shock, "40 blocks east");
+        // Its current 165 blocks out along its long way, 90 across: 104 east is in it, 137 north is not.
+        assertEquals(current | ash, CalderaAftermath.parts(7, 0, 8, 8, 1, 0, true, p));
+        assertEquals(ash, CalderaAftermath.parts(0, -9, 8, 8, 1, 0, true, p));
+        // 232 blocks east: past its current and its ash (150); a caldera's still reaches there.
+        assertEquals(0, CalderaAftermath.parts(15, 0, 8, 8, 1, 0, true, p));
+        assertEquals(shock | current | ash, CalderaAftermath.parts(15, 0, 8, 8, 1, 0, true, EruptionProfile.CALDERA));
         // Turned with its scene: the long way north instead.
-        assertTrue((CalderaAftermath.parts(0, -93, 8, 8, 1, Math.PI / 2, true, p) & current) != 0);
-        assertEquals(0, CalderaAftermath.parts(93, 0, 8, 8, 1, Math.PI / 2, true, p) & current);
+        assertTrue((CalderaAftermath.parts(0, -8, 8, 8, 1, Math.PI / 2, true, p) & current) != 0);
+        assertEquals(0, CalderaAftermath.parts(9, 0, 8, 8, 1, Math.PI / 2, true, p) & current);
     }
 
     @Test
     void theFinalFrontIsTheEruptionsSpace() {
         assertEquals(1.0, CalderaAftermath.finalFront(EruptionProfile.CALDERA), 1e-9);
-        assertEquals(0.35, CalderaAftermath.finalFront(EruptionProfile.PLINIAN), 1e-9);
+        assertEquals(EruptionProfile.PLINIAN.space(), CalderaAftermath.finalFront(EruptionProfile.PLINIAN), 1e-9);
+        // Its current's ellipse is 5500 blocks by 3000 times the front: 165 by 90 at the Volcano Seeds space of 0.03.
         double front = CalderaAftermath.finalFront(EruptionProfile.PLINIAN);
-        assertTrue(CalderaFallout.inCurrent(1_900, 0, front, 0) < 1);
-        assertTrue(CalderaFallout.inCurrent(1_950, 0, front, 0) > 1);
-        assertTrue(CalderaFallout.inCurrent(0, 1_040, front, 0) < 1);
-        assertTrue(CalderaFallout.inCurrent(0, 1_060, front, 0) > 1);
+        assertEquals(0.03, front, 1e-9);
+        assertTrue(CalderaFallout.inCurrent(160, 0, front, 0) < 1);
+        assertTrue(CalderaFallout.inCurrent(170, 0, front, 0) > 1);
+        assertTrue(CalderaFallout.inCurrent(0, 88, front, 0) < 1);
+        assertTrue(CalderaFallout.inCurrent(0, 92, front, 0) > 1);
     }
 
     @Test
