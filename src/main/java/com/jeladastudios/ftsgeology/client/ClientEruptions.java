@@ -84,9 +84,18 @@ public final class ClientEruptions {
     /** How thick the ash is in the air round the viewer, 0 to 1, eased towards where it should be. */
     private static double fog;
 
+    /**
+     * Volcano Seeds: whoever listens is told of every eruption heartbeat, as it arrives, before it is stored (an addon
+     * draws its own plumes from it). Added to by reflection or directly; never null.
+     */
+    public static final java.util.List<java.util.function.Consumer<EruptionPacket>> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     public static void update(EruptionPacket p) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
+        for (java.util.function.Consumer<EruptionPacket> l : LISTENERS) {
+            try { l.accept(p); } catch (RuntimeException e) { /* a listener must never break the eruption */ }
+        }
         Active was = ACTIVE.get(p.summit());
         // A new steam blast of a waking volcano: drawn as it is told (the first heard only counts them).
         // (Any change of the count: the core's starts again from nothing when it is loaded anew.)
